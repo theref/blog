@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,12 +29,76 @@ jobs:
       - name: Build
         run: hugo --minify
 
-      - name: Deploy to IPFS
-        uses: ipfs/ipfs-deploy-action@v1
-        id: ipfs
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          path-to-deploy: public
-          github-token: ${{ github.token }}
-          storacha-key: ${{ secrets.STORACHA_KEY }}
-          storacha-proof: ${{ secrets.STORACHA_PROOF }}
-          pinata-jwt-token: ${{ secrets.PINATA_JWT_TOKEN }}
+          node-version: "20"
+
+      - name: Install Storacha CLI
+        run: npm install -g @storacha/cli
+
+      - name: Configure Storacha
+        env:
+          STORACHA_KEY: ${{ secrets.STORACHA_KEY }}
+          STORACHA_PROOF: ${{ secrets.STORACHA_PROOF }}
+        run: |
+          # Decode the base64-encoded key and proof
+          echo "$STORACHA_KEY" | base64 -d > /tmp/storacha-key.json
+          echo "$STORACHA_PROOF" | base64 -d > /tmp/storacha-proof.ucan
+          
+          # Import the key
+          w3 key import /tmp/storacha-key.json || true
+          
+          # Store the proof
+          mkdir -p ~/.w3
+          cp /tmp/storacha-proof.ucan ~/.w3/proof.ucan
+          
+          echo "Storacha configured"
+
+      - name: Upload to Storacha
+        id: storacha
+        run: |
+          # Upload the public directory and capture the CID
+          CID=$(w3 up public --no-wrap 2>&1 | tail -1 | tr -d '[:space:]')
+          echo "cid=$CID" >> $GITHUB_OUTPUT
+          echo "Uploaded to Storacha: $CID"
+
+      - name: Pin to Pinata
+        env:
+          PINATA_JWT_TOKEN: ${{ secrets.PINATA_JWT_TOKEN }}
+          CID: ${{ steps.storacha.outputs.cid }}
+        run: |
+          if [ -z "$CID" ]; then
+            echo "::error::No CID from Storacha upload"
+            exit 1
+          fi
+          
+          # Pin the CID to Pinata
+          curl -s -X POST "https://api.pinata.cloud/pinning/pinByHash" \
+            -H "Authorization: Bearer $PINATA_JWT_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"hashToPin\": \"$CID\", \"pinataMetadata\": {\"name\": \"theref.eth-blog-$GITHUB_SHA\"}}" \
+            | tee /tmp/pinata-response.json
+          
+          echo ""
+          echo "Pinned to Pinata: $CID"
+
+      - name: Deployment Summary
+        env:
+          CID: ${{ steps.storacha.outputs.cid }}
+        run: |
+          echo "## IPFS Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**CID:** \`$CID\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Gateway URLs:**" >> $GITHUB_STEP_SUMMARY
+          echo "- https://$CID.ipfs.w3s.link" >> $GITHUB_STEP_SUMMARY
+          echo "- https://w3s.link/ipfs/$CID" >> $GITHUB_STEP_SUMMARY
+          echo "- https://gateway.pinata.cloud/ipfs/$CID" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Next step:** Update ENS contenthash for theref.eth to point to this CID." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "To update ENS, run:" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "cast send \$ENS_RESOLVER \"setContenthash(bytes32,bytes)\" \$NAMEHASH 0x$(echo -n "ipfs://$CID" | xxd -p)" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
