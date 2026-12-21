@@ -3,8 +3,7 @@
   "name": "blog",
   "compatibility_date": "2026-12-17",
   "assets": {
-    "directory": "public",
-    "binding": "ASSETS"
+    "directory": "public"
   },
   "observability": {
     "enabled": true
