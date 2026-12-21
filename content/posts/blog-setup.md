@@ -9,41 +9,47 @@ A blog that's simple to use, easy to read, but hard to take down.
 
 ## What I wanted
 
-- **Unkillable.** If someone gets annoyed, they shouldn’t be able to delete my site or stop others reading it.
-- **Tools I believe in.** If I’m going to talk about decentralisation, I should use it.
+- **Unkillable.** If someone gets annoyed, they shouldn't be able to delete my site or stop others reading it.
+- **Tools I believe in.** If I'm going to talk about decentralisation, I should use it.
 - **Automated where possible.** Publishing should be frictionless to encourage more writing.
 
-## The Stack
+## The Stack (2026 edition)
 
-- **[Hugo](https://gohugo.io/)** for a static site - obvious choice, widely used
-- **[IPFS](https://ipfs.tech/)** for content-addressed hosting. [Arweave](https://www.arweave.org/) and [Swarm](https://www.ethswarm.org/) are also good options, but IPFS has great tooling for static sites
-- **[ENS](https://ens.domains/)** for the name.
+- **[Hugo](https://gohugo.io/)** for a static site — obvious choice, widely used
+- **[Cloudflare Pages](https://pages.cloudflare.com/)** for primary hosting — fast, free, reliable
+- **[IPFS](https://ipfs.tech/)** via [4EVERLAND](https://www.4everland.org/) for decentralised pinning
+- **[ENS](https://ens.domains/)** for the name (`theref.eth`), plus a traditional domain (`theref.uk`)
 
-There's nothing particularly innovative or unusual here, that's kind of the point.
+## What changed since I wrote this originally
 
-There are platforms that do a lot of this work for you ([Fleek](https://fleek.xyz/) is a good example), but I don't want to rely on any single vendor.
-If any piece of the stack changes or disappears, I can move to something else.
+When I first set this up in late 2025, the plan was IPFS + ENS as the primary stack. Then 2026 happened:
 
-## Hosting and pinning
+- **[Fleek](https://fleek.xyz/) discontinued** its hosting service entirely (January 2026)
+- **Storacha was acquired** and pivoted to AI storage — no longer a general-purpose IPFS pinning service
+- **Public IPFS gateways deprecated path-based access** (September 2026) — ipfs.io, dweb.link etc. now require browser service workers, breaking direct HTTP access
+- **Pinata and Filebase block HTML uploads** on free tiers
+- **ENS+IPFS gateway resolution became unreliable** — `theref.eth.link` frequently fails to resolve
 
-In a perfect world I’d run my own IPFS node, pin my own content, and depend on nobody. I'm not going to do that - I have limited resources.
+The decentralised web infrastructure consolidated faster than expected. The "unkillable blog" turned out to depend on a handful of companies that all made similar business decisions at the same time.
 
-The point of this blog is to write, not to run infrastructure.
+## The new setup
 
-So I’m using external pinning/hosting ([Storacha](https://storacha.network/) / [Pinata](https://www.pinata.cloud/)). It’s not ideologically pure, but it’s good enough:
+**Primary**: Cloudflare Pages at `blog.theref.uk`. Fast, free, reliable. If Cloudflare decides to cut me off, I can move to any static host in minutes — the site is just files in a git repo.
 
-- If they disappear, my content still exists as CIDs.
-- I can move pinning elsewhere later.
-- I’m not blocked on running infra before I publish a single post.
+**Backup**: IPFS pin via 4EVERLAND. The content exists as a CID (`bafybeifwrdqza5dd7vm23nxq2omtzftmgpc6avs6qfxpwhqjfdenopedpu` at time of writing). If the IPFS gateway ecosystem recovers, this provides a decentralised access path.
 
-Importantly, I'm not locked in to any of the services I'm using.
+**ENS**: `theref.eth` still points to IPFS via contenthash, but I no longer rely on ENS gateways for access. The traditional domain is the primary.
 
-## The annoying bit: ENS updates
+## Lessons
 
-Currently, **each deployment produces a new CID**, which means my ENS `contenthash` needs updating.
+1. **Single points of failure hide in "decentralised" stacks.** IPFS is decentralised, but the gateways people actually use to access it are not. When those gateways change their business model, your "censorship-resistant" site becomes unreachable.
 
-I haven't found an elegant way to automate this, so I'm just manually updating my ENS record. It’s annoying, but it’s not a disaster.
+2. **Own your domain.** A traditional domain you control is more durable than any decentralised naming system that depends on third-party resolution infrastructure.
+
+3. **Static sites are portable.** Because this is just Hugo generating HTML files, I can move hosts trivially. The hosting provider matters less than the content format.
+
+4. **Perfect is the enemy of published.** I spent more time fighting infrastructure than writing. The best setup is the one that lets you publish.
 
 ## If you want this setup
 
-The [repo is public](https://github.com/theref/blog), so feel free to fork it and use it for your own blog. The README should be self-explanatory - I wrote it for my future self when I inevitably forget how everything works.
+The [repo is public](https://github.com/theref/blog), so feel free to fork it. The `public/` directory is committed pre-built, so any static host can serve it without a build step.
