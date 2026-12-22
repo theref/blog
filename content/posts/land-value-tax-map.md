@@ -2,6 +2,7 @@
 date = '2026-12-22T00:00:00Z'
 draft = false
 title = 'What if we taxed land instead?'
+summary = 'I think we should tax the land directly and abolish Stamp Duty and Council Tax.'
 description = "I think we should tax the land directly and abolish Stamp Duty and Council Tax. You'd pay about 1% of what your land is worth, every year."
 image = '/images/land-value-tax-map-share.png'
 +++

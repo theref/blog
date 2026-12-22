@@ -1,0 +1,11 @@
+<div class="entries">
+{{ range . }}
+    <div class="entry">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+        <div>
+            <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
+            {{ if strings.Contains .Summary "<p" }}{{ .Summary }}{{ else }}<p>{{ .Summary }}</p>{{ end }}
+        </div>
+    </div>
+{{ end }}
+</div>

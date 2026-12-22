@@ -11,34 +11,14 @@ I care about privacy, governance, and autonomy: giving people and communities th
 
 <h1>Latest posts</h1>
 
-<div class="posts-list">
 {{ with .Site.GetPage "/posts" }}
-    {{ range first 3 (sort .Pages "Date" "desc" (where .Pages ".Params.private" "!=" true))}}
-        <div class="post">
-            <p>
-                <div class="date">{{ .Date | time.Format ":date_medium" }}</div>
-                <h1><a href="{{ .Permalink }}" title="{{ .Title }}">{{ .Title }}</a></h1>
-                {{ .Summary }}
-            </p>
-        </div>    
-    {{ end }}
+    {{ partial "post-list.html" (first 3 (sort (where .Pages ".Params.private" "!=" true) "Date" "desc")) }}
 {{ end }}
-</div>
 
 <h1>Latest talks</h1>
 
-<div class="posts-list">
 {{ with .Site.GetPage "/talks" }}
-    {{ range first 3 (sort .Pages "Date" "desc" (where .Pages ".Params.private" "!=" true))}}
-        <div class="post">
-            <p>
-                <div class="date">{{ .Date | time.Format ":date_medium" }}</div>
-                <h1><a href="{{ .Permalink }}" title="{{ .Title }}">{{ .Title }}</a></h1>
-                {{ .Summary }}
-            </p>
-        </div>    
-    {{ end }}
+    {{ partial "post-list.html" (first 3 (sort (where .Pages ".Params.private" "!=" true) "Date" "desc")) }}
 {{ end }}
-</div>
 
 {{ end }}

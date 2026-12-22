@@ -2,7 +2,7 @@
 date = '2026-01-19T14:47:38Z'
 draft = false
 title = '0.004 BTC is a UX bug'
-summary = "When I see 0.004 BTC, I have no idea if we're talking about a house, a car, or a coffee. 5 USDC makes complete sense to me."
+summary = "When I see 0.004 BTC, I have no idea if we're talking about a house, a car, or a coffee."
 +++
 When I see 0.004 BTC, I have no idea if we’re talking about a house, a car, or a coffee. 5 USDC makes complete sense to me.
 

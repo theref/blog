@@ -2,6 +2,7 @@
 date = '2026-06-11T12:34:00Z'
 draft = false
 title = 'We had a Miscarriage'
+summary = 'We had a miscarriage and it was awful.'
 +++
 We had a miscarriage and it was awful.
 
