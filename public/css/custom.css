@@ -5,10 +5,7 @@ code::after {
     display: none !important;
 }
 
-/* Posts: shorter lines, a clear title and a quiet byline */
-.article {
-    max-width: 72ch;
-}
+/* Posts: a clear title and a quiet byline */
 .article > h1 {
     font-size: 28px;
     line-height: 1.3;
@@ -26,6 +23,7 @@ code::after {
 }
 .article figure {
     margin: 2em 0;
+    max-width: 72ch;
 }
 .article figure img {
     display: block;
