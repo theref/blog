@@ -1,7 +1,7 @@
 ---
 title: "About"
 ---
-Hi, I'm James, an engineer in Bristol. I spent four years building [threshold cryptography](https://taco.build) tools and protocols at NuCypher. These days I work on applied AI as a consultant through Empiria, my family's software company. I'm also building FORGE, a WhatsApp service that lets mini-grid customers in rural Nigeria buy equipment on weekly instalments.
+Hi, I'm James Campbell, an engineer in Bristol. I spent four years building [threshold cryptography](https://taco.build) tools and protocols at NuCypher. These days I work on applied AI as a consultant through Empiria, my family's software company. I'm also building FORGE, a WhatsApp service that lets mini-grid customers in rural Nigeria buy equipment on weekly instalments.
 
 I care about privacy, governance, and autonomy: giving people and communities the ability to rely less on centralized authorities and concentrated power.
 

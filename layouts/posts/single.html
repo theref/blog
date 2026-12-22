@@ -1,0 +1,9 @@
+{{ define "main" }}
+<article class="article">
+<h1>{{ .Title }}</h1>
+<p class="byline">{{ with .Site.Params.author }}{{ . }} · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+{{- with .Params.linkedin }} // <a href="{{ . }}">Linkedin</a>{{ end }}
+{{- with .Params.twitter }} // <a href="{{ . }}">Twitter</a>{{ end }}</p>
+{{ .Content }}
+</article>
+{{ end }}

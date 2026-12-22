@@ -6,7 +6,7 @@
   {{- if $r -}}
     {{- $imageURL = $r.Permalink -}}
   {{- else -}}
-    {{- $imageURL = . | absURL -}}
+    {{- $imageURL = printf "%s%s" $.Site.Params.siteURL . -}}
   {{- end -}}
 {{- end -}}
 
